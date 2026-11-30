@@ -1,0 +1,9 @@
+vendor/
+.git/
+smtp_config.php
+*.log
+
+.git-old-backup/
+
+db.php
+.env
