@@ -57,7 +57,11 @@ function totp_attempt(PDO $pdo, array $user, string $code): string {
         $pdo->prepare('UPDATE users SET totp_failed_attempts = ? WHERE id = ?')->execute([$fails, $user['id']]);
         return 'bad';
     }
-    $pdo->prepare('UPDATE users SET totp_last_counter = ?, totp_failed_attempts = 0, totp_locked_until = NULL WHERE id = ?')
-        ->execute([$c, $user['id']]);
+    // Atomic: only the first request to use this 30-second code wins, even when
+    // two requests with the same code arrive at the same moment.
+    $upd = $pdo->prepare('UPDATE users SET totp_last_counter = ?, totp_failed_attempts = 0, totp_locked_until = NULL
+                          WHERE id = ? AND (totp_last_counter IS NULL OR totp_last_counter < ?)');
+    $upd->execute([$c, $user['id'], $c]);
+    if ($upd->rowCount() !== 1) return 'bad';
     return 'ok';
 }

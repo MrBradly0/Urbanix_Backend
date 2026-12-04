@@ -15,9 +15,17 @@ if (getenv('DB_SSL') === '1') {
     $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
 }
 
-$pdo = new PDO(
-    "mysql:host=$host;port=$port;dbname=$db;charset=utf8mb4",
-    $user,
-    $pass,
-    $options
-);
+try {
+    $pdo = new PDO(
+        "mysql:host=$host;port=$port;dbname=$db;charset=utf8mb4",
+        $user,
+        $pass,
+        $options
+    );
+} catch (PDOException $e) {
+    error_log('Database connection failed: ' . $e->getMessage());
+    http_response_code(503);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['success' => false, 'message' => 'Service temporarily unavailable. Please try again.']);
+    exit;
+}

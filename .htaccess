@@ -1,1 +1,8 @@
 SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+Options -Indexes
+
+# Internal helper files and non-code files must never be fetched directly.
+<FilesMatch "^(db|db\.example|totp|auth_session|admin_auth|cors|create_admin|setup_2fa)\.php$|\.(sql|json|lock|md)$">
+    Require all denied
+</FilesMatch>

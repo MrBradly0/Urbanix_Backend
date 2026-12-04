@@ -17,6 +17,10 @@ if (in_array($origin, $allowedOrigins, true)) {
     header('Vary: Origin');
 }
 
+// Responses can contain tokens and 2FA secrets: never let browsers/proxies cache them.
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Accept, Authorization');
 

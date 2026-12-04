@@ -10,13 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') respond(405, ['success' => false, 'me
 $data = json_decode(file_get_contents('php://input'), true);
 if (!is_array($data)) respond(400, ['success' => false, 'message' => 'Invalid JSON.']);
 
-$fullName = trim($data['full_name'] ?? '');
-$email = strtolower(trim($data['email'] ?? ''));
+$fullName = is_string($data['full_name'] ?? null) ? trim($data['full_name']) : '';
+$email = is_string($data['email'] ?? null) ? strtolower(trim($data['email'])) : '';
 $password = $data['password'] ?? '';
-$role = (string)($data['role'] ?? 'user');
-if (!in_array($role, ['user', 'manager', 'auditor'], true)) {
-    respond(422, ['success' => false, 'message' => 'Please choose a valid account type.']);
-}
+// Public sign-up always creates a normal user. Any role sent by the client is
+// ignored; an administrator promotes accounts later from the admin panel.
+$role = 'user';
 
 if ($fullName === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || !is_string($password)
     || strlen($password) < 8 || strlen($password) > 1024) {
